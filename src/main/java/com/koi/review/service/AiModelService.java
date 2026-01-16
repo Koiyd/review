@@ -1,0 +1,31 @@
+package com.koi.review.service;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.koi.review.entity.AiModel;
+
+/**
+ * AI 模型配置 Service
+ */
+public interface AiModelService extends IService<AiModel> {
+
+    /**
+     * 分页查询
+     */
+    Page<AiModel> page(Integer current, Integer size, String name, String provider);
+
+    /**
+     * 获取默认 AI 模型配置
+     */
+    AiModel getDefaultModel();
+
+    /**
+     * 新增（返回 ID）
+     */
+    Long saveModel(AiModel aiModel);
+
+    /**
+     * 修改
+     */
+    boolean updateModel(AiModel aiModel);
+}

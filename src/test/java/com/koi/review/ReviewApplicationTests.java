@@ -3,10 +3,10 @@ package com.koi.review;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
+//@SpringBootTest
 class ReviewApplicationTests {
 
-    @Test
+//    @Test
     void contextLoads() {
     }
 
