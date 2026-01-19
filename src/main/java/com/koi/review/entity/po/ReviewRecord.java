@@ -1,4 +1,4 @@
-package com.koi.review.entity;
+package com.koi.review.entity.po;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;

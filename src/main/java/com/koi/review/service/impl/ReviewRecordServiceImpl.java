@@ -3,7 +3,8 @@ package com.koi.review.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.koi.review.entity.ReviewRecord;
+import com.koi.review.entity.query.ReviewRecordQuery;
+import com.koi.review.entity.po.ReviewRecord;
 import com.koi.review.enums.ReviewStatus;
 import com.koi.review.mapper.ReviewRecordMapper;
 import com.koi.review.service.ReviewRecordService;
@@ -19,11 +20,11 @@ public class ReviewRecordServiceImpl extends ServiceImpl<ReviewRecordMapper, Rev
         implements ReviewRecordService {
 
     @Override
-    public Page<ReviewRecord> page(Integer current, Integer size, Long repositoryId, Integer status) {
-        return page(new Page<>(current, size),
+    public Page<ReviewRecord> page(ReviewRecordQuery query) {
+        return page(new Page<>(query.getCurrent(), query.getSize()),
                 new LambdaQueryWrapper<ReviewRecord>()
-                        .eq(repositoryId != null, ReviewRecord::getRepositoryId, repositoryId)
-                        .eq(status != null, ReviewRecord::getStatus, status)
+                        .eq(query.getRepositoryId() != null, ReviewRecord::getRepositoryId, query.getRepositoryId())
+                        .eq(query.getStatus() != null, ReviewRecord::getStatus, query.getStatus())
                         .orderByDesc(ReviewRecord::getCreateTime));
     }
 

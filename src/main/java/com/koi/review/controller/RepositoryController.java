@@ -1,8 +1,12 @@
 package com.koi.review.controller;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.koi.review.entity.Repository;
-import com.koi.review.service.RepositoryService;
+import com.koi.review.application.RepositoryApplication;
+import com.koi.review.common.PageDTO;
+import com.koi.review.entity.query.RepositoryQuery;
+import com.koi.review.entity.dto.RepositorySaveDTO;
+import com.koi.review.entity.dto.RepositoryUpdateDTO;
+import com.koi.review.entity.vo.RepositoryVO;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,42 +18,38 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class RepositoryController {
 
-    private final RepositoryService repositoryService;
+    private final RepositoryApplication repositoryApplication;
 
     /**
      * 分页查询
      */
     @GetMapping
-    public Page<Repository> page(@RequestParam(defaultValue = "1") Integer current,
-            @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) String platform) {
-        return repositoryService.page(current, size, name, platform);
+    public PageDTO<RepositoryVO> page(RepositoryQuery query) {
+        return repositoryApplication.page(query);
     }
 
     /**
      * 获取详情
      */
     @GetMapping("/{id}")
-    public Repository getById(@PathVariable Long id) {
-        return repositoryService.getById(id);
+    public RepositoryVO getById(@PathVariable Long id) {
+        return repositoryApplication.getById(id);
     }
 
     /**
      * 新增
      */
     @PostMapping
-    public Long save(@RequestBody Repository repository) {
-        return repositoryService.saveRepository(repository);
+    public Long save(@RequestBody @Valid RepositorySaveDTO dto) {
+        return repositoryApplication.save(dto);
     }
 
     /**
      * 修改
      */
     @PutMapping("/{id}")
-    public Boolean update(@PathVariable Long id, @RequestBody Repository repository) {
-        repository.setId(id);
-        return repositoryService.updateById(repository);
+    public Boolean update(@PathVariable Long id, @RequestBody @Valid RepositoryUpdateDTO dto) {
+        return repositoryApplication.update(id, dto);
     }
 
     /**
@@ -57,7 +57,7 @@ public class RepositoryController {
      */
     @DeleteMapping("/{id}")
     public Boolean delete(@PathVariable Long id) {
-        return repositoryService.removeById(id);
+        return repositoryApplication.delete(id);
     }
 
     /**
@@ -65,6 +65,6 @@ public class RepositoryController {
      */
     @PutMapping("/{id}/toggle")
     public Boolean toggle(@PathVariable Long id) {
-        return repositoryService.toggle(id);
+        return repositoryApplication.toggle(id);
     }
 }

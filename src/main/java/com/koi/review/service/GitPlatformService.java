@@ -1,6 +1,6 @@
 package com.koi.review.service;
 
-import com.koi.review.entity.Repository;
+import com.koi.review.entity.po.Repository;
 
 /**
  * Git 平台 Service（获取 diff、发送评论）

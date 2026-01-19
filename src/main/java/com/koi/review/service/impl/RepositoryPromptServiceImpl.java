@@ -2,7 +2,8 @@ package com.koi.review.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.koi.review.entity.RepositoryPrompt;
+import com.koi.review.entity.po.RepositoryPrompt;
+import com.koi.review.enums.NodeType;
 import com.koi.review.mapper.RepositoryPromptMapper;
 import com.koi.review.service.RepositoryPromptService;
 import org.springframework.stereotype.Service;
@@ -19,33 +20,64 @@ public class RepositoryPromptServiceImpl extends ServiceImpl<RepositoryPromptMap
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void bindPrompts(Long repositoryId, List<Long> promptTemplateIds) {
-        // 删除现有绑定
-        remove(new LambdaQueryWrapper<RepositoryPrompt>()
-                .eq(RepositoryPrompt::getRepositoryId, repositoryId));
+    public void saveGraph(Long repositoryId, List<RepositoryPrompt> edges) {
+        // 删除现有的边关系
+        deleteByRepositoryId(repositoryId);
 
-        // 创建新绑定
-        for (int i = 0; i < promptTemplateIds.size(); i++) {
-            RepositoryPrompt rp = new RepositoryPrompt();
-            rp.setRepositoryId(repositoryId);
-            rp.setPromptTemplateId(promptTemplateIds.get(i));
-            rp.setPriority(i);
-            rp.setEnabled(true);
-            save(rp);
+        // 保存新的边关系
+        for (RepositoryPrompt edge : edges) {
+            edge.setRepositoryId(repositoryId);
+            edge.setEnabled(true);
+            save(edge);
         }
-    }
-
-    @Override
-    public void unbindPrompt(Long repositoryId, Long promptTemplateId) {
-        remove(new LambdaQueryWrapper<RepositoryPrompt>()
-                .eq(RepositoryPrompt::getRepositoryId, repositoryId)
-                .eq(RepositoryPrompt::getPromptTemplateId, promptTemplateId));
     }
 
     @Override
     public List<RepositoryPrompt> getByRepositoryId(Long repositoryId) {
         return list(new LambdaQueryWrapper<RepositoryPrompt>()
                 .eq(RepositoryPrompt::getRepositoryId, repositoryId)
-                .orderByAsc(RepositoryPrompt::getPriority));
+                .orderByAsc(RepositoryPrompt::getNodeType)
+                .orderByAsc(RepositoryPrompt::getId));
+    }
+
+    @Override
+    public List<RepositoryPrompt> getEntryNodes(Long repositoryId) {
+        return list(new LambdaQueryWrapper<RepositoryPrompt>()
+                .eq(RepositoryPrompt::getRepositoryId, repositoryId)
+                .eq(RepositoryPrompt::getNodeType, NodeType.ENTRY.getCode())
+                .eq(RepositoryPrompt::getEnabled, true));
+    }
+
+    @Override
+    public List<RepositoryPrompt> getNextNodes(Long repositoryId, Long promptId) {
+        return list(new LambdaQueryWrapper<RepositoryPrompt>()
+                .eq(RepositoryPrompt::getRepositoryId, repositoryId)
+                .eq(RepositoryPrompt::getFromPromptId, promptId)
+                .isNotNull(RepositoryPrompt::getToPromptId)
+                .eq(RepositoryPrompt::getEnabled, true));
+    }
+
+    @Override
+    public List<RepositoryPrompt> getPrevNodes(Long repositoryId, Long promptId) {
+        return list(new LambdaQueryWrapper<RepositoryPrompt>()
+                .eq(RepositoryPrompt::getRepositoryId, repositoryId)
+                .eq(RepositoryPrompt::getToPromptId, promptId)
+                .eq(RepositoryPrompt::getEnabled, true));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByRepositoryId(Long repositoryId) {
+        remove(new LambdaQueryWrapper<RepositoryPrompt>()
+                .eq(RepositoryPrompt::getRepositoryId, repositoryId));
+    }
+
+    @Override
+    public boolean existsByPromptId(Long promptId) {
+        return count(new LambdaQueryWrapper<RepositoryPrompt>()
+                .and(wrapper -> wrapper
+                        .eq(RepositoryPrompt::getFromPromptId, promptId)
+                        .or()
+                        .eq(RepositoryPrompt::getToPromptId, promptId))) > 0;
     }
 }

@@ -1,8 +1,12 @@
 package com.koi.review.controller;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.koi.review.entity.AiModel;
-import com.koi.review.service.AiModelService;
+import com.koi.review.application.AiModelApplication;
+import com.koi.review.common.PageDTO;
+import com.koi.review.entity.query.AiModelQuery;
+import com.koi.review.entity.dto.AiModelSaveDTO;
+import com.koi.review.entity.dto.AiModelUpdateDTO;
+import com.koi.review.entity.vo.AiModelVO;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,42 +18,38 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AiModelController {
 
-    private final AiModelService aiModelService;
+    private final AiModelApplication aiModelApplication;
 
     /**
      * 分页查询
      */
     @GetMapping
-    public Page<AiModel> page(@RequestParam(defaultValue = "1") Integer current,
-            @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) String provider) {
-        return aiModelService.page(current, size, name, provider);
+    public PageDTO<AiModelVO> page(AiModelQuery query) {
+        return aiModelApplication.page(query);
     }
 
     /**
      * 获取详情
      */
     @GetMapping("/{id}")
-    public AiModel getById(@PathVariable Long id) {
-        return aiModelService.getById(id);
+    public AiModelVO getById(@PathVariable Long id) {
+        return aiModelApplication.getById(id);
     }
 
     /**
      * 新增
      */
     @PostMapping
-    public Long save(@RequestBody AiModel aiModel) {
-        return aiModelService.saveModel(aiModel);
+    public Long save(@RequestBody @Valid AiModelSaveDTO dto) {
+        return aiModelApplication.save(dto);
     }
 
     /**
      * 修改
      */
     @PutMapping("/{id}")
-    public Boolean update(@PathVariable Long id, @RequestBody AiModel aiModel) {
-        aiModel.setId(id);
-        return aiModelService.updateModel(aiModel);
+    public Boolean update(@PathVariable Long id, @RequestBody @Valid AiModelUpdateDTO dto) {
+        return aiModelApplication.update(id, dto);
     }
 
     /**
@@ -57,14 +57,14 @@ public class AiModelController {
      */
     @DeleteMapping("/{id}")
     public Boolean delete(@PathVariable Long id) {
-        return aiModelService.removeById(id);
+        return aiModelApplication.delete(id);
     }
 
     /**
      * 获取默认配置
      */
     @GetMapping("/default")
-    public AiModel getDefault() {
-        return aiModelService.getDefaultModel();
+    public AiModelVO getDefault() {
+        return aiModelApplication.getDefault();
     }
 }

@@ -26,4 +26,13 @@ public enum ReviewStatus {
         }
         return PENDING;
     }
+
+    public static String getDescByCode(Integer code) {
+        for (ReviewStatus status : values()) {
+            if (status.getCode().equals(code)) {
+                return status.getDesc();
+            }
+        }
+        return PENDING.getDesc();
+    }
 }

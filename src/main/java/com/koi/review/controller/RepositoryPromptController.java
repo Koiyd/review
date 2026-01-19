@@ -1,45 +1,64 @@
 package com.koi.review.controller;
 
-import com.koi.review.entity.RepositoryPrompt;
-import com.koi.review.service.RepositoryPromptService;
+import com.koi.review.application.PromptApplication;
+import com.koi.review.entity.dto.PromptEdgeDTO;
+import com.koi.review.entity.vo.PromptTemplateVO;
+import com.koi.review.entity.vo.RepositoryPromptVO;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 /**
- * 仓库-Prompt 绑定 Controller
+ * 仓库 Prompt 依赖图 Controller
  */
 @RestController
-@RequestMapping("/api/repository-prompts")
+@RequestMapping("/api/repositories/{repositoryId}/prompt-graph")
 @RequiredArgsConstructor
 public class RepositoryPromptController {
 
-    private final RepositoryPromptService repositoryPromptService;
+    private final PromptApplication promptApplication;
 
     /**
-     * 绑定 Prompt 到仓库
+     * 保存仓库的 Prompt 依赖图
      */
-    @PostMapping("/{repositoryId}/bind")
-    public void bind(@PathVariable Long repositoryId,
-            @RequestBody List<Long> promptTemplateIds) {
-        repositoryPromptService.bindPrompts(repositoryId, promptTemplateIds);
+    @PostMapping
+    public void saveGraph(@PathVariable Long repositoryId,
+            @RequestBody @Valid List<PromptEdgeDTO> edges) {
+        promptApplication.saveGraph(repositoryId, edges);
     }
 
     /**
-     * 解绑 Prompt
+     * 获取仓库的 Prompt 依赖图
      */
-    @DeleteMapping("/{repositoryId}/unbind/{promptTemplateId}")
-    public void unbind(@PathVariable Long repositoryId,
-            @PathVariable Long promptTemplateId) {
-        repositoryPromptService.unbindPrompt(repositoryId, promptTemplateId);
+    @GetMapping
+    public List<RepositoryPromptVO> getGraph(@PathVariable Long repositoryId) {
+        return promptApplication.getGraph(repositoryId);
     }
 
     /**
-     * 获取仓库的 Prompt 绑定列表
+     * 获取入口模板列表
      */
-    @GetMapping("/{repositoryId}")
-    public List<RepositoryPrompt> getByRepositoryId(@PathVariable Long repositoryId) {
-        return repositoryPromptService.getByRepositoryId(repositoryId);
+    @GetMapping("/entry")
+    public List<PromptTemplateVO> getEntryPrompts(@PathVariable Long repositoryId) {
+        return promptApplication.getEntryPrompts(repositoryId);
+    }
+
+    /**
+     * 获取指定模板的后置模板列表
+     */
+    @GetMapping("/{promptId}/next")
+    public List<PromptTemplateVO> getNextPrompts(@PathVariable Long repositoryId,
+            @PathVariable Long promptId) {
+        return promptApplication.getNextPrompts(repositoryId, promptId);
+    }
+
+    /**
+     * 删除仓库的依赖图
+     */
+    @DeleteMapping
+    public void deleteGraph(@PathVariable Long repositoryId) {
+        promptApplication.deleteGraph(repositoryId);
     }
 }

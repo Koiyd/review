@@ -1,7 +1,7 @@
 package com.koi.review.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.koi.review.entity.RepositoryPrompt;
+import com.koi.review.entity.po.RepositoryPrompt;
 
 import java.util.List;
 
@@ -11,17 +11,46 @@ import java.util.List;
 public interface RepositoryPromptService extends IService<RepositoryPrompt> {
 
     /**
-     * 绑定 Prompt 到仓库
+     * 保存仓库的 Prompt 依赖图（边关系）
+     *
+     * @param repositoryId 仓库ID
+     * @param edges        边关系列表
      */
-    void bindPrompts(Long repositoryId, List<Long> promptTemplateIds);
+    void saveGraph(Long repositoryId, List<RepositoryPrompt> edges);
 
     /**
-     * 解绑 Prompt
-     */
-    void unbindPrompt(Long repositoryId, Long promptTemplateId);
-
-    /**
-     * 获取仓库的 Prompt 绑定列表
+     * 获取仓库的所有边关系
      */
     List<RepositoryPrompt> getByRepositoryId(Long repositoryId);
+
+    /**
+     * 获取入口节点
+     */
+    List<RepositoryPrompt> getEntryNodes(Long repositoryId);
+
+    /**
+     * 获取指定模板的后置节点
+     *
+     * @param repositoryId 仓库ID
+     * @param promptId     当前模板ID
+     */
+    List<RepositoryPrompt> getNextNodes(Long repositoryId, Long promptId);
+
+    /**
+     * 获取指定模板的前置节点
+     *
+     * @param repositoryId 仓库ID
+     * @param promptId     当前模板ID
+     */
+    List<RepositoryPrompt> getPrevNodes(Long repositoryId, Long promptId);
+
+    /**
+     * 删除仓库的所有边关系
+     */
+    void deleteByRepositoryId(Long repositoryId);
+
+    /**
+     * 检查是否存在使用指定模板的边关系
+     */
+    boolean existsByPromptId(Long promptId);
 }

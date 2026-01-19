@@ -3,7 +3,8 @@ package com.koi.review.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.koi.review.entity.AiModel;
+import com.koi.review.entity.query.AiModelQuery;
+import com.koi.review.entity.po.AiModel;
 import com.koi.review.mapper.AiModelMapper;
 import com.koi.review.service.AiModelService;
 import org.springframework.stereotype.Service;
@@ -15,11 +16,11 @@ import org.springframework.stereotype.Service;
 public class AiModelServiceImpl extends ServiceImpl<AiModelMapper, AiModel> implements AiModelService {
 
     @Override
-    public Page<AiModel> page(Integer current, Integer size, String name, String provider) {
-        return page(new Page<>(current, size),
+    public Page<AiModel> page(AiModelQuery query) {
+        return page(new Page<>(query.getCurrent(), query.getSize()),
                 new LambdaQueryWrapper<AiModel>()
-                        .like(name != null, AiModel::getName, name)
-                        .eq(provider != null, AiModel::getProvider, provider)
+                        .like(query.getName() != null, AiModel::getName, query.getName())
+                        .eq(query.getProvider() != null, AiModel::getProvider, query.getProvider())
                         .orderByDesc(AiModel::getIsDefault)
                         .orderByDesc(AiModel::getCreateTime));
     }
@@ -55,5 +56,11 @@ public class AiModelServiceImpl extends ServiceImpl<AiModelMapper, AiModel> impl
                     .update();
         }
         return updateById(aiModel);
+    }
+
+    @Override
+    public boolean existsByName(String name) {
+        return count(new LambdaQueryWrapper<AiModel>()
+                .eq(AiModel::getName, name)) > 0;
     }
 }

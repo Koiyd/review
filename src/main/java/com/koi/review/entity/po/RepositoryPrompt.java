@@ -1,4 +1,4 @@
-package com.koi.review.entity;
+package com.koi.review.entity.po;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
@@ -6,44 +6,39 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * Prompt 模板实体
+ * 仓库-Prompt 关联实体（边关系）
  */
 @Data
-@TableName("prompt_template")
-public class PromptTemplate {
+@TableName("repository_prompt")
+public class RepositoryPrompt {
 
     @TableId(type = IdType.AUTO)
     private Long id;
 
     /**
-     * 模板名称
+     * 仓库ID
      */
-    private String name;
+    private Long repositoryId;
 
     /**
-     * 模板类型：security/performance/style/bug/custom
+     * 当前模板ID（prompt_template.id）
      */
-    private String type;
+    private Long fromPromptId;
 
     /**
-     * Prompt 内容
+     * 后置模板ID（prompt_template.id），NULL表示结束节点
      */
-    private String content;
+    private Long toPromptId;
 
     /**
-     * 模板描述
+     * 节点类型：0-入口, 1-中间, 2-结束
      */
-    private String description;
+    private Integer nodeType;
 
     /**
-     * 适用语言，NULL 表示通用
+     * 是否启用
      */
-    private String language;
-
-    /**
-     * 是否为系统预置模板
-     */
-    private Boolean isSystem;
+    private Boolean enabled;
 
     /**
      * 逻辑删除：0-未删除，1-已删除

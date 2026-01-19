@@ -1,60 +1,49 @@
-package com.koi.review.entity;
+package com.koi.review.entity.po;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * AI 模型配置实体
+ * Prompt 模板实体
  */
 @Data
-@TableName("ai_model")
-public class AiModel {
+@TableName("prompt_template")
+public class PromptTemplate {
 
     @TableId(type = IdType.AUTO)
     private Long id;
 
     /**
-     * 配置名称，如：OpenAI-GPT4
+     * 模板名称
      */
     private String name;
 
     /**
-     * 服务提供商：openai/azure/ollama/deepseek/custom
+     * 模板类型：security/performance/style/bug/custom
      */
-    private String provider;
+    private String type;
 
     /**
-     * 模型名称，如：gpt-4o, deepseek-chat
+     * Prompt 内容
      */
-    private String modelName;
+    private String content;
 
     /**
-     * API Key（加密存储）
+     * 模板描述
      */
-    private String apiKey;
+    private String description;
 
     /**
-     * API 基础URL，用于自定义端点
+     * 适用语言，NULL 表示通用
      */
-    private String baseUrl;
+    private String language;
 
     /**
-     * 最大 token 数
+     * 是否为系统预置模板
      */
-    private Integer maxTokens;
-
-    /**
-     * 温度参数
-     */
-    private BigDecimal temperature;
-
-    /**
-     * 是否为默认配置
-     */
-    private Boolean isDefault;
+    private Boolean isSystem;
 
     /**
      * 逻辑删除：0-未删除，1-已删除

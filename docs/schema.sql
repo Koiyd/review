@@ -15,7 +15,7 @@ CREATE TABLE ai_model (
     api_key VARCHAR(500) COMMENT 'API Key（加密存储）',
     base_url VARCHAR(255) COMMENT 'API 基础URL，用于自定义端点',
     max_tokens INT DEFAULT 4096 COMMENT '最大 token 数',
-    temperature DECIMAL(3,2) DEFAULT 0.7 COMMENT '温度参数',
+    temperature INT DEFAULT 1 COMMENT '温度参数',
     is_default TINYINT(1) DEFAULT 0 COMMENT '是否为默认配置',
     deleted TINYINT(1) DEFAULT 0 COMMENT '逻辑删除：0-未删除，1-已删除',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -73,24 +73,23 @@ CREATE TABLE prompt_template (
 
 -- -------------------------------------------
 -- 4. 仓库-Prompt 关联表
--- 一个仓库可绑定多个 Prompt，支持优先级
+-- 
 -- -------------------------------------------
-CREATE TABLE repository_prompt (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    repository_id BIGINT NOT NULL COMMENT '仓库ID',
-    prompt_template_id BIGINT NOT NULL COMMENT 'Prompt 模板ID',
-    priority INT DEFAULT 0 COMMENT '优先级，数字越小优先级越高',
-    enabled TINYINT(1) DEFAULT 1 COMMENT '是否启用',
-    deleted TINYINT(1) DEFAULT 0 COMMENT '逻辑删除：0-未删除，1-已删除',
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-
-    UNIQUE KEY uk_repo_prompt (repository_id, prompt_template_id),
-    INDEX idx_repository (repository_id),
-    INDEX idx_deleted (deleted),
-    FOREIGN KEY (repository_id) REFERENCES repository(id) ON DELETE CASCADE,
-    FOREIGN KEY (prompt_template_id) REFERENCES prompt_template(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='仓库-Prompt关联表';
+CREATE TABLE `repository_prompt` (
+    `id` BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    `repository_id` BIGINT NOT NULL COMMENT '仓库ID',
+    `from_prompt_id` BIGINT NOT NULL COMMENT '当前模板ID（prompt_template.id）',
+    `to_prompt_id` BIGINT DEFAULT NULL COMMENT '后置模板ID（prompt_template.id），NULL表示结束节点',
+    `node_type` TINYINT NOT NULL DEFAULT 1 COMMENT '节点类型：0-入口, 1-中间, 2-结束',
+    `enabled` TINYINT NOT NULL DEFAULT 1 COMMENT '是否启用：0-禁用, 1-启用',
+    `deleted` TINYINT NOT NULL DEFAULT 0 COMMENT '逻辑删除：0-未删除, 1-已删除',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    
+    INDEX `idx_repository_id` (`repository_id`),
+    INDEX `idx_from_prompt` (`from_prompt_id`),
+    INDEX `idx_to_prompt` (`to_prompt_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='仓库-Prompt依赖关系表';
 
 -- -------------------------------------------
 -- 5. 审查记录表

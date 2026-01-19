@@ -3,7 +3,8 @@ package com.koi.review.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.koi.review.entity.Repository;
+import com.koi.review.entity.query.RepositoryQuery;
+import com.koi.review.entity.po.Repository;
 import com.koi.review.mapper.RepositoryMapper;
 import com.koi.review.service.RepositoryService;
 import org.springframework.stereotype.Service;
@@ -15,11 +16,11 @@ import org.springframework.stereotype.Service;
 public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Repository> implements RepositoryService {
 
     @Override
-    public Page<Repository> page(Integer current, Integer size, String name, String platform) {
-        return page(new Page<>(current, size),
+    public Page<Repository> page(RepositoryQuery query) {
+        return page(new Page<>(query.getCurrent(), query.getSize()),
                 new LambdaQueryWrapper<Repository>()
-                        .like(name != null, Repository::getName, name)
-                        .eq(platform != null, Repository::getPlatform, platform)
+                        .like(query.getName() != null, Repository::getName, query.getName())
+                        .eq(query.getPlatform() != null, Repository::getPlatform, query.getPlatform())
                         .orderByDesc(Repository::getCreateTime));
     }
 
@@ -45,5 +46,11 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
             return updateById(repository);
         }
         return false;
+    }
+
+    @Override
+    public boolean existsByAiModelId(Long aiModelId) {
+        return count(new LambdaQueryWrapper<Repository>()
+                .eq(Repository::getAiModelId, aiModelId)) > 0;
     }
 }

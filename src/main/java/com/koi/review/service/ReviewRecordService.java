@@ -2,7 +2,8 @@ package com.koi.review.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.koi.review.entity.ReviewRecord;
+import com.koi.review.entity.query.ReviewRecordQuery;
+import com.koi.review.entity.po.ReviewRecord;
 
 /**
  * 审查记录 Service
@@ -12,7 +13,7 @@ public interface ReviewRecordService extends IService<ReviewRecord> {
     /**
      * 分页查询
      */
-    Page<ReviewRecord> page(Integer current, Integer size, Long repositoryId, Integer status);
+    Page<ReviewRecord> page(ReviewRecordQuery query);
 
     /**
      * 创建审查记录

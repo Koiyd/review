@@ -1,7 +1,7 @@
 package com.koi.review.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.koi.review.entity.Repository;
+import com.koi.review.entity.po.Repository;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

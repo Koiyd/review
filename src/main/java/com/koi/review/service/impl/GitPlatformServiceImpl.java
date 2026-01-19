@@ -5,7 +5,7 @@ import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.koi.review.entity.Repository;
+import com.koi.review.entity.po.Repository;
 import com.koi.review.enums.GitPlatform;
 import com.koi.review.service.GitPlatformService;
 import lombok.extern.slf4j.Slf4j;

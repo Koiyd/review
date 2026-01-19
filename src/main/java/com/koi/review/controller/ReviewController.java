@@ -1,8 +1,9 @@
 package com.koi.review.controller;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.koi.review.entity.ReviewRecord;
-import com.koi.review.service.ReviewRecordService;
+import com.koi.review.application.ReviewApplication;
+import com.koi.review.common.PageDTO;
+import com.koi.review.entity.query.ReviewRecordQuery;
+import com.koi.review.entity.vo.ReviewRecordVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,25 +15,22 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class ReviewController {
 
-    private final ReviewRecordService reviewRecordService;
+    private final ReviewApplication reviewApplication;
 
     /**
      * 分页查询
      */
     @GetMapping
-    public Page<ReviewRecord> page(@RequestParam(defaultValue = "1") Integer current,
-            @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(required = false) Long repositoryId,
-            @RequestParam(required = false) Integer status) {
-        return reviewRecordService.page(current, size, repositoryId, status);
+    public PageDTO<ReviewRecordVO> page(ReviewRecordQuery query) {
+        return reviewApplication.page(query);
     }
 
     /**
      * 获取详情
      */
     @GetMapping("/{id}")
-    public ReviewRecord getById(@PathVariable Long id) {
-        return reviewRecordService.getById(id);
+    public ReviewRecordVO getById(@PathVariable Long id) {
+        return reviewApplication.getById(id);
     }
 
     /**
@@ -40,6 +38,6 @@ public class ReviewController {
      */
     @DeleteMapping("/{id}")
     public Boolean delete(@PathVariable Long id) {
-        return reviewRecordService.removeById(id);
+        return reviewApplication.delete(id);
     }
 }
